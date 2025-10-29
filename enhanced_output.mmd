@@ -1,0 +1,47 @@
+graph TD
+    subgraph AGER System: Automated E-R Diagram Generation
+        A[Client/User] -- Provides Natural Language Requirements --> B(Natural Language Text)
+
+        subgraph Text Processing
+            B -- Input Text --> C1[Sentence Segmentation]
+            C1 -- Segmented Sentences --> C2[Word Separation & Pre-processing]
+            C2 -- Individual Words --> C3[POS Tagging (e.g., NLTK Tagger)]
+        end
+
+        subgraph ER Component Extraction & Dictionary Population
+            C3 -- POS-tagged Words --> F[Extract & Resolve ER Components (Entities, Attributes, Relations, Pronouns) using SVM Classifier]
+            F -- Populates --> G(Dictionary: Entities, Attributes, Relations, Pronoun Resolutions)
+            
+            subgraph Database Resources
+                DB1{{Entity Synonym DB}}
+                DB2{{Attribute Synonym DB}}
+                DB3{{Relation Synonym DB}}
+                DB4{{Entity Name Table}}
+                DB5{{Attribute Name Table}}
+                DB6{{Relation Name Table}}
+            end
+            F -- Queries & Utilizes --> DB1 & DB2 & DB3 & DB4 & DB5 & DB6
+        end
+
+        subgraph ER Diagram Generation
+            G -- Traversed (BFS-like Algorithm) --> H1[Construct ER Model Graph]
+            H1 -- Render using Graphviz --> H2(E-R Diagram .SVG/.JPG)
+        end
+
+        subgraph Post-Generation / Usage
+            H2 -- Can be Traversed by System/User --> I1[Generate Data Definition Language (DDL)]
+            I1 -- Execute DDL --> I2[Create RDBMS Relations]
+            I2 --> J{{Relational Database Management System (RDBMS)}}
+        end
+
+        H2 -- Assists --> K>Database Designers<
+        K -- Refines Generated Model --> H2
+    end
+
+    subgraph Future Enhancements
+        FE1[Handle Compound/Complex Sentences Input]
+        FE2[Provision for DDL Inclusion by Designers]
+        FE3[Improve Multiword Entity Chunking (via SVM)]
+    end
+
+    AGER -- Seeks to incorporate --> FE1 & FE2 & FE3
