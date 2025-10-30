@@ -1,0 +1,5 @@
+{
+    "python.analysis.extraPaths": [
+        "./Chart-Generation-using-LLMs"
+    ]
+}

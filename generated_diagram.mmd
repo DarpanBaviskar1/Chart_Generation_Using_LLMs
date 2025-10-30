@@ -1,15 +1,10 @@
 flowchart TD
-    A(Input)
-    B[Extract Text]
-    C[Summarize Text]
-    D{Choose Visual?}
-    E[Generate Flowchart]
-    F[Generate Mind Map]
-    G[Extract Keywords]
-
-    A --> B
+    A((Start))
+    A --> B[Extract Text]
+    A --> C[Summarize Text]
     B --> C
-    C --> D
-    C --> G
-    D --> E
-    D --> F
+    C --> D{Choose Output?}
+    D --> E[Generate Flowchart]
+    D --> F[Generate Mind Map]
+    E --> G((End))
+    F --> G((End))
