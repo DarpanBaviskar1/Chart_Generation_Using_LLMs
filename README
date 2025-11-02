@@ -1,32 +1,147 @@
-# ...existing code...
+# Blockdiagram — Project Overview
 
-## Setup Instructions
+This folder contains the Blockdiagram assets and small utilities used to generate and present block/flow diagrams (Mermaid, generated HTML, example notebooks, and a small backend used for API calls).
 
-1. Clone the repository:
-   ```bash
-   git clone your-repo-url
-   cd Chart-Generation-using-LLMs
-   ```
+This README documents the current project structure, installation steps (frontend + backend), environment variable usage (how to hide API keys), and quick troubleshooting notes.
 
-2. Install dependencies:
-   ```bash
-   pip install -r requirements.txt
-   ```
+## Project structure (important files)
 
-3. Set up environment variables:
-   ```bash
-   cp .env.example .env
-   ```
-   
-4. Edit `.env` file and add your API keys:
-   - Get Gemini API key from: https://ai.google.dev/
-   - Get Mistral API key from: https://mistral.ai/
-   
-5. Run the application:
-   ```bash
-   python llm.py
-   ```
+- `enhanced_output.mmd` — a Mermaid source file with an enhanced diagram.
+- `generated_diagram.mmd` — generated Mermaid diagram source.
+- `generated_diagram.html` — rendered HTML version of the generated diagram.
+- `input.mmd`, `input1.mmd`, `test10.mmd`, `test11.mmd` — various sample/inputs for the diagram generator.
+- `README` — this file.
+- `backend/` — small backend service (contains `app.py` and `requirements.txt`).
+- `frontend/` — contains the frontend projects (for example `llm-chart-scribe` built with Vite + React/TS).
+- `Chart-Generation-using-LLMs/` — example project using LLMs to generate charts (kept here for reference).
+- `test/` — static HTML samples and test outputs.
 
-## Required API Keys
-- **Gemini API**: For Google's LLM integration
-- **Mistral API**: For Mistral AI integration
+(If you don't see one of the files above, browse the folder to confirm — names may vary slightly.)
+
+## Goals
+
+- Keep API keys out of source code and repository history.
+- Make it easy to run the backend and frontend locally using `.env` for development secrets.
+- Provide a clear developer workflow for making changes and opening PRs.
+
+## Quick setup (recommended)
+
+1. Clone the repository (if you haven't already):
+
+```bash
+git clone <your-repo-url>
+cd Chart-Generation-using-LLMs
+```
+
+2. Create and switch to a feature branch for your work:
+
+```bash
+git checkout -b hide-api-keys-<yourname>-YYYYMMDD
+```
+
+3. Create a local `.env` from `.env.example` and edit it (do NOT commit `.env`):
+
+```bash
+cp .env.example .env
+# Edit .env and add real keys
+```
+
+Important: The repository must contain a `.env.example` at project root or inside the relevant subproject (`backend/.env.example` or `frontend/llm-chart-scribe/.env.example`). If not present, create one listing only variable names (no real keys).
+
+## Backend (Python) — install & run
+
+1. Change to the backend folder and install dependencies:
+
+```bash
+cd backend
+python3 -m venv .venv        # optional but recommended
+source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+2. Ensure your `.env` contains the backend variables (example names):
+
+```
+# backend/.env (local - DO NOT COMMIT)
+MY_SERVICE_API_KEY=sk-xxx-your-backend-key
+# other variables as needed
+```
+
+3. Load `.env` in development (if the backend uses `python-dotenv`) or ensure your environment has the variables exported. Run the service:
+
+```bash
+python app.py
+# or if the repo's entrypoint is different: python llm.py
+```
+
+Adjust the command to match the actual server entrypoint in `backend/` (for example `app.py` or `llm.py`).
+
+## Frontend (Vite / React) — install & run
+
+1. Change to the frontend folder and install dependencies:
+
+```bash
+cd frontend/llm-chart-scribe
+npm install    # or yarn
+```
+
+2. Vite loads `.env` files automatically for local dev. Create a `.env` at this project root with client variables prefixed by `VITE_`:
+
+```
+# frontend/llm-chart-scribe/.env (local only)
+VITE_OPENAI_KEY=sk-xxx-your-client-key
+# Add other VITE_* variables here
+```
+
+3. Start the dev server:
+
+```bash
+npm run dev
+```
+
+Security note: Do NOT put long-lived secret keys intended to remain secret into client-side variables when possible. For sensitive operations call a backend endpoint that holds the secret and performs the external request server-side.
+
+## Environment & secret handling (how to hide API keys)
+
+- Use `.env` files for local development and add `.env` to `.gitignore` so it is never committed.
+- Commit a `.env.example` that contains only variable names and example placeholders.
+- Frontend: only use `VITE_` prefixed vars for values safe to expose to the client. Never embed server secrets in client bundles.
+- Backend: read secrets using `os.environ.get('MY_SERVICE_API_KEY')` (Python) or `process.env.MY_SERVICE_API_KEY` (Node).
+- Rotate/revoke any leaked keys immediately at the provider dashboard. Treat exposed keys as compromised.
+
+## Git history cleanup (only if keys were committed previously)
+
+If real keys were committed historically and you must remove them from the repository history, use either the BFG Repo-Cleaner or `git filter-repo`. This is destructive for history and requires coordination with collaborators — do the following only after you rotate the leaked keys and understand the consequences.
+
+High-level steps:
+
+1. Rotate/revoke the leaked keys at the provider.
+2. Use BFG or `git filter-repo` to remove the secret strings or files.
+3. Force-push cleaned branches and instruct collaborators to re-clone.
+
+I can help with exact commands if you confirm you want to proceed.
+
+## Developer workflow (recommended)
+
+- Make a branch for your change: `git checkout -b feat/description`.
+- Keep secrets out of PRs — use `VITE_` env vars for safe client values and server envs for secrets.
+- Open a PR and request review. Optionally run manual smoke tests.
+
+## Troubleshooting and tips
+
+- If your frontend can't access an env var in Vite, ensure it starts with `VITE_` and restart the dev server.
+- If the backend fails due to missing variables, check `os.environ` or the `.env` loader (python-dotenv) if used in development.
+- If things worked locally but fail in CI, confirm the CI environment variables are set in your hosting/CI provider.
+
+## What's next (suggested small tasks)
+
+- Add a `.env.example` file at the repo root and in each subproject that needs one.
+- Replace any literal API keys found in `frontend/llm-chart-scribe/src` or `backend/` with environment reads.
+- Add a short “How to rotate keys” section in this README referencing provider dashboards.
+
+---
+
+If you'd like, I can now:
+- prepare the exact edits to `frontend/llm-chart-scribe/src/components/ChartDisplay.tsx` and `backend/app.py` to consume env vars, or
+- add a `.env.example` file in the repository and update `.gitignore`.
+Choose one and I will apply the changes in a new branch.

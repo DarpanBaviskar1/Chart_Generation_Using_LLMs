@@ -1,0 +1,17 @@
+# Ignore local environment files
+.env
+.env.*
+
+# Python virtual environments
+.venv/
+venv/
+
+# Node modules
+frontend/llm-chart-scribe/node_modules/
+
+# Byte-compiled / cache
+__pycache__/
+*.py[cod]
+
+# Jupyter Notebook checkpoints
+.ipynb_checkpoints/
