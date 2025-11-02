@@ -1,10 +1,31 @@
 flowchart TD
-    A((Start))
-    A --> B[Extract Text]
-    A --> C[Summarize Text]
-    B --> C
-    C --> D{Choose Output?}
-    D --> E[Generate Flowchart]
-    D --> F[Generate Mind Map]
-    E --> G((End))
-    F --> G((End))
+    A(Research Objectives) --> B(User Input Document)
+    B --> C{Input Type?}
+    C --> |Image/PDF| D[OCR Text Extraction (Tesseract)]
+    C --> |Raw Text| E[[Digital Text Data]]
+    D --> E
+    E --> F{User Output Choice?}
+
+    F --> |Summarization| G[T5 Summarization Model]
+    G --> H(Generated Summary Text)
+    H --> I((Summarized Text Output))
+
+    F --> |Flowchart| J[GPT-2 Summarization (Internal)]
+    J --> K[Sentence/Relationship Graphing]
+    K --> L((Flowchart Image Output))
+
+    F --> |Mind Map| M[NLTK Text Preprocessing]
+    M --> N[Keyword/Graph Construction]
+    N --> O[Graph Layout & Visualization]
+    O --> P((Mind Map Image Output))
+
+    F --> |Keywords| Q[TopicRank Keyphrase Extraction]
+    Q --> R((Keywords List Output))
+
+    I --> S[/Qualitative Output Analysis/]
+    L --> S
+    P --> S
+    R --> S
+
+    S --> T((Final System Outputs))
+    T --> U((Conclusions & Future Work))

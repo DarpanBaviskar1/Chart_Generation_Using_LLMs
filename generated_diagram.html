@@ -4,22 +4,29 @@
 <body>
   <pre class="mermaid">
 flowchart TD
-    A((Start))
-    B[Process Input]
-    C{Output Type?}
-    D[Summarize Text]
-    E[Generate Graph]
-    F[Extract Keywords]
-    G((End))
-
-    A --> B
-    B --> C
-    C --> D
-    C --> E
-    C --> F
-    D --> G
-    E --> G
-    F --> G
+A(Start Research)
+A --> B[Define Problem Goals]
+B --> C[Literature Review]
+C --> D{Select ML Methods}
+D --> E[Data Input Acquisition]
+E --> F[[User Input Data]]
+F --> G[Extract Text OCR]
+G --> H[[Raw Digital Text]]
+H --> I{Choose Output Type}
+I -->|Summarization| J[Generate Summary T5]
+J --> K((Summarized Text))
+I -->|Flowchart| L[Generate Flowchart GPT2]
+L --> M((Flowchart Image))
+I -->|Mind Map| N[Create Mind Map NLTK]
+N --> O((Mind Map Image))
+I -->|Keywords| P[Extract Keywords TopicRank]
+P --> Q((Keyword List))
+K --> R[/Qualitative Evaluation/]
+M --> R
+O --> R
+Q --> R
+R --> S[Interpret Results]
+S --> T((Research Conclusions))
   </pre>
 
   <script type="module">
